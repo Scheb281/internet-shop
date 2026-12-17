@@ -81,14 +81,7 @@ public class OrderHandler implements HttpHandler {
 
                     Product product = productOpt.get();
 
-                    if (product.getStock() < reqItem.getQuantity()) {
-                        throw new InsufficientStockException("Недостаточный остаток товара '" + product.getName() +
-                                "' (ID: " + product.getId() + ", доступно: " + product.getStock() + ").");
-                    }
-
-                    try {
-                        productRepository.decreaseStock(conn, product.getId(), reqItem.getQuantity());
-                    } catch (IllegalStateException e) {
+                    if (!productRepository.decreaseStock(conn, product.getId(), reqItem.getQuantity())) {
                         throw new InsufficientStockException("Недостаточный остаток товара '" + product.getName() +
                                 "' (ID: " + product.getId() + ").");
                     }

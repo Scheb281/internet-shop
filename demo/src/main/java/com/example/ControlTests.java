@@ -8,8 +8,8 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 
 public class ControlTests {
-    private static final String BASE_URL = "http://localhost:8080";
-    private static final String DB_URL = "jdbc:sqlserver://localhost:1433;databaseName=internet-shop;user=java-shop;password=1234511;encrypt=true;trustServerCertificate=true;";
+    private static final String BASE_URL = "http://127.0.0.1:" +
+            System.getenv().getOrDefault("SHOP_HTTP_PORT", "8080");
 
     public static void main(String[] args) throws Exception {
         HttpClient client = HttpClient.newHttpClient();
@@ -54,7 +54,7 @@ public class ControlTests {
         HttpResponse<String> ivanOrders = sendGet(client, "/orders?customer=" + encodedName);
         System.out.println("GET /orders?customer=Иван -> Статус: " + ivanOrders.statusCode() + " | " + ivanOrders.body());
 
-        Database db = new Database(DB_URL);
+        Database db = Database.fromEnvironment();
         db.init();
         System.out.println("Товары после повторного db.init(): " + sendGet(client, "/products").body());
         System.out.println("Заказ 1 после повторного db.init(): " + sendGet(client, "/orders/1").body());
