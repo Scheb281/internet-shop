@@ -12,6 +12,13 @@ import java.util.List;
 import java.util.Optional;
 
 public class OrderRepository {
+    private static final String SELECT_ORDERS_WITH_ITEMS = """
+            SELECT o.id AS order_id, o.customer, o.total, o.created_at,
+                   i.product_id, i.quantity, i.price_at_moment
+            FROM orders o
+            LEFT JOIN order_items i ON i.order_id = o.id
+            """;
+
     private final Database database;
 
     public OrderRepository(Database database) {
@@ -47,7 +54,7 @@ public class OrderRepository {
         }
     }
 
-    public long createOrder(Connection conn, String customer, double total) throws SQLException{
+    public long createOrder(Connection conn, String customer, double total) throws SQLException {
         String sql = "INSERT INTO orders (customer, total) VALUES (?, ?)";
         
         try (PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -81,76 +88,54 @@ public class OrderRepository {
             pstmt.executeUpdate();
         }
     }
-    public List<OrderItem> findItemsByOrderId(long orderId) throws SQLException {
-        String sql = "SELECT product_id, quantity, price_at_moment FROM order_items WHERE order_id = ?";
-        List<OrderItem> items = new ArrayList<>();
-
-        try (Connection conn = database.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setLong(1, orderId);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                while (rs.next()) {
-                    items.add(new OrderItem(
-                        rs.getLong("product_id"),
-                        rs.getInt("quantity"),
-                        rs.getDouble("price_at_moment")
-                    ));
-                }
-            }
-        }
-        return items;
-    }
 
     public List<Order> findByCustomer(String customer) throws SQLException {
-        String sql = "SELECT id, customer, total, created_at FROM orders WHERE customer = ? ORDER BY created_at DESC";
-        List<Order> orders = new ArrayList<>();
-
+        String sql = SELECT_ORDERS_WITH_ITEMS + """
+                WHERE o.customer = ?
+                ORDER BY o.created_at DESC, o.id DESC, i.id
+                """;
         try (Connection conn = database.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+            statement.setString(1, customer);
+            return readOrders(statement);
+        }
+    }
 
-            pstmt.setString(1, customer);
+    public Optional<Order> findById(long id) throws SQLException {
+        String sql = SELECT_ORDERS_WITH_ITEMS + "WHERE o.id = ? ORDER BY i.id";
+        try (Connection conn = database.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            return readOrders(statement).stream().findFirst();
+        }
+    }
 
-            try (ResultSet rs = pstmt.executeQuery()) {
-                while (rs.next()) {
-                    Order order = mapOrderRow(rs);
-                    order.setItems(findItemsByOrderId(order.getId()));
-                    orders.add(order);
+    private List<Order> readOrders(PreparedStatement statement) throws SQLException {
+        List<Order> orders = new ArrayList<>();
+        Order current = null;
+        try (ResultSet rows = statement.executeQuery()) {
+            // Строки с позициями одного заказа идут подряд.
+            while (rows.next()) {
+                long orderId = rows.getLong("order_id");
+                if (current == null || current.getId() != orderId) {
+                    current = mapOrder(rows);
+                    orders.add(current);
+                }
+
+                long productId = rows.getLong("product_id");
+                if (!rows.wasNull()) {
+                    current.getItems().add(new OrderItem(productId, rows.getInt("quantity"),
+                            rows.getDouble("price_at_moment")));
                 }
             }
         }
         return orders;
     }
 
-    public Optional<Order> findById(long id) throws SQLException {
-        String sql = "SELECT id, customer, total, created_at FROM orders WHERE id = ?";
-
-        try (Connection conn = database.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setLong(1, id);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    Order order = mapOrderRow(rs);
-                    order.setItems(findItemsByOrderId(order.getId()));
-                    return Optional.of(order);
-                }
-                return Optional.empty();
-            }
-        }
-    }
-
-    private Order mapOrderRow(ResultSet rs) throws SQLException {
-        Timestamp ts = rs.getTimestamp("created_at");
-        LocalDateTime createdAt = (ts != null) ? ts.toLocalDateTime() : null;
-
-        return new Order(
-            rs.getLong("id"),
-            rs.getString("customer"),
-            rs.getDouble("total"),
-            createdAt
-        );
+    private Order mapOrder(ResultSet row) throws SQLException {
+        Timestamp timestamp = row.getTimestamp("created_at");
+        LocalDateTime createdAt = timestamp == null ? null : timestamp.toLocalDateTime();
+        return new Order(row.getLong("order_id"), row.getString("customer"),
+                row.getDouble("total"), createdAt);
     }
 }

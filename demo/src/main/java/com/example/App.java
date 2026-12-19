@@ -1,24 +1,30 @@
 package com.example;
 
-import com.sun.net.httpserver.HttpServer;
-import java.io.IOException;
-import java.net.InetSocketAddress;
 import java.sql.SQLException;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 
+@SpringBootApplication
 public class App {
-    public static void main(String[] args) throws IOException, SQLException {
-        int port = Integer.parseInt(System.getenv().getOrDefault("SHOP_HTTP_PORT", "8080"));
+    public static void main(String[] args) {
+        SpringApplication.run(App.class, args);
+    }
+
+    @Bean
+    Database database() throws SQLException {
         Database database = Database.fromEnvironment();
         database.init();
+        return database;
+    }
 
-        ProductRepository products = new ProductRepository(database);
-        OrderRepository orders = new OrderRepository(database);
+    @Bean
+    ProductRepository productRepository(Database database) {
+        return new ProductRepository(database);
+    }
 
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-        server.createContext("/products", new ProductsHandler(products));
-        server.createContext("/products/", new ProductByIdHandler(products));
-        server.createContext("/orders", new OrderHandler(database, products, orders));
-        server.start();
-        System.out.println("HTTP API: http://127.0.0.1:" + server.getAddress().getPort());
+    @Bean
+    OrderRepository orderRepository(Database database) {
+        return new OrderRepository(database);
     }
 }

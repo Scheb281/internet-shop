@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Интернет-магазин</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/shop.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-content">
+            <a class="brand" href="/">Интернет-магазин</a>
+            <nav aria-label="Разделы магазина">
+                <a href="#catalog">Каталог</a>
+                <a href="#orders">Заказы</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <div class="shop-layout">
+            <section id="catalog" aria-labelledby="catalog-title">
+                <h1 id="catalog-title">Каталог</h1>
+                <p id="catalog-status" class="muted" role="status">Загружаем товары…</p>
+                <ul id="products" class="product-list"></ul>
+            </section>
+            <section class="panel cart" aria-labelledby="cart-title">
+                <h2 id="cart-title">Корзина</h2>
+                <p id="cart-empty" class="muted">Корзина пуста.</p>
+                <ul id="cart-items" class="cart-items"></ul>
+                <p class="total"><span>Итого</span><strong id="cart-total">0 ₽</strong></p>
+                <form id="checkout">
+                    <label for="customer">Имя покупателя</label>
+                    <input id="customer" name="customer" maxlength="255" autocomplete="name" required>
+                    <button class="primary" type="submit" disabled>Оформить заказ</button>
+                </form>
+                <p id="checkout-status" class="feedback" role="status"></p>
+            </section>
+        </div>
+
+        <section id="orders" class="panel order-panel" aria-labelledby="orders-title">
+            <h2 id="orders-title">Поиск заказов</h2>
+            <form id="order-search" class="search-fields">
+                <div>
+                    <label for="search-mode">Искать по</label>
+                    <select id="search-mode" name="mode">
+                        <option value="customer">Имени покупателя</option>
+                        <option value="id">Номеру заказа</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="search-value" id="search-label">Имя покупателя</label>
+                    <input id="search-value" name="value" maxlength="255" required>
+                </div>
+                <button class="primary" type="submit">Найти</button>
+            </form>
+            <p id="search-status" class="feedback" role="status"></p>
+            <ul id="order-results" class="order-results"></ul>
+        </section>
+    </main>
+</body>
+</html>

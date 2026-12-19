@@ -1,5 +1,7 @@
 package com.example;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class OrderItem{
     private long id;
     private long orderId;
@@ -20,7 +22,9 @@ public class OrderItem{
         this.priceAtMoment = priceAtMoment;
     }
 
+    @JsonIgnore
     public long getId() { return id; }
+    @JsonIgnore
     public long getOrderId() { return orderId; }
     public long getProductId() { return productId; }
     public int getQuantity() { return quantity; }

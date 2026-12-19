@@ -1,0 +1,76 @@
+:root {
+    color-scheme: light;
+    color: #202b25;
+    background: #f5f6f1;
+    font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+    --primary: #275b42;
+    --muted: #526358;
+    --line: #dce3db;
+    --surface: #fff;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.container { width: min(1056px, calc(100% - 40px)); margin-inline: auto; }
+.topbar { background: #183728; color: #fff; }
+.topbar-content { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.topbar a { color: inherit; text-decoration: none; }
+.topbar a:hover { text-decoration: underline; }
+.brand { font-weight: 700; }
+nav { display: flex; gap: clamp(12px, 3vw, 32px); }
+main { padding-block: 42px 64px; }
+.shop-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); align-items: start; gap: 22px; }
+h1, h2, h3, p { margin: 0; }
+h1 { margin-bottom: 16px; font-size: clamp(2rem, 5vw, 2.7rem); line-height: 1.15; letter-spacing: -.035em; }
+h2 { margin-bottom: 18px; font-size: 1.35rem; letter-spacing: -.02em; }
+h3 { font-size: 1.075rem; }
+.muted { color: var(--muted); }
+ul { list-style: none; margin: 0; padding: 0; }
+.product-list, .order-results { display: grid; gap: 12px; }
+.product, .panel, .order-result { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.product { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 20px; padding: 18px 20px; }
+.product h3, .order-result { overflow-wrap: anywhere; }
+.price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.product .price { justify-self: end; }
+.product .muted, .cart-items, .order-items { font-size: .92rem; }
+.panel { padding: 22px; }
+.cart-items li, .order-items li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 7px; }
+.cart-items li span:first-child { overflow-wrap: anywhere; }
+.quantity { display: flex; align-items: center; gap: 7px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.quantity button { min-width: 34px; min-height: 36px; padding: 0; }
+.quantity span { min-width: 2ch; text-align: center; }
+.total { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); margin-block: 15px; padding-block-start: 13px; }
+.total strong { font-variant-numeric: tabular-nums; }
+label { display: block; margin-bottom: 5px; font-size: .875rem; font-weight: 600; }
+input, select, button { font: inherit; min-height: 42px; border-radius: 8px; }
+input, select { width: 100%; padding: 8px 10px; border: 1px solid #aebeb2; color: inherit; background: #fff; }
+button { cursor: pointer; border: 1px solid #c0d0c4; padding: 8px 13px; color: var(--primary); background: #edf4ed; font-weight: 600; }
+button:hover:enabled { background: #e2eee4; }
+.primary { color: #fff; border-color: var(--primary); background: var(--primary); }
+.primary:hover:enabled { background: #194733; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid #57946d; outline-offset: 3px; }
+#checkout .primary { width: 100%; margin-top: 12px; }
+.feedback:not(:empty) { margin-top: 12px; font-size: .925rem; white-space: normal; overflow-wrap: anywhere; }
+.feedback[data-state="error"], #catalog-status[data-state="error"] { color: #9c2c27; }
+.feedback[data-state="success"] { color: var(--primary); }
+.order-panel { margin-top: 24px; }
+.search-fields { display: grid; grid-template-columns: minmax(180px, 230px) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.order-results:not(:empty) { margin-top: 14px; }
+.order-result { padding: 14px 16px; }
+.order-result h3 { margin-bottom: 3px; }
+.order-items { margin-top: 7px; border-top: 1px solid var(--line); }
+.order-items li span:last-child { flex-shrink: 0; }
+section { scroll-margin-block-start: 16px; }
+
+@media (max-width: 760px) {
+    .shop-layout { grid-template-columns: 1fr; }
+    main { padding-top: 28px; }
+}
+
+@media (max-width: 490px) {
+    .container { width: calc(100% - 24px); }
+    .panel, .product { padding: 14px; }
+    .search-fields { grid-template-columns: 1fr; }
+}

@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class ProductRepository{
+public class ProductRepository {
     private final Database database;
 
     public ProductRepository(Database database) {
@@ -62,72 +62,43 @@ public class ProductRepository{
         List<Product> products = new ArrayList<>();
 
         try (Connection conn = database.getConnection();
-            PreparedStatement pstmt = conn.prepareStatement(sql);
-            ResultSet rs = pstmt.executeQuery()) {
-
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                products.add(MapRows(rs));
+                products.add(mapProduct(rs));
             }
         }
         return products;
     }
-    public Optional<Product> findIf(Connection conn, long id) throws SQLException{
-        String sql = "SELECT id, name, price, stock FROM products WHERE id = ?";   
-        try(PreparedStatement pstmt = conn.prepareStatement(sql)){
+
+    public Optional<Product> findById(long id) throws SQLException {
+        try (Connection conn = database.getConnection()) {
+            return findById(conn, id);
+        }
+    }
+
+    public Optional<Product> findById(Connection conn, long id) throws SQLException {
+        String sql = "SELECT id, name, price, stock FROM products WHERE id = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setLong(1, id);
-            try(ResultSet rs = pstmt.executeQuery()){
-                if(rs.next()){
-                    return Optional.of(MapRows(rs));
-                }
-                return Optional.empty();
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next() ? Optional.of(mapProduct(rs)) : Optional.empty();
             }
         }
     }
 
     public boolean decreaseStock(Connection conn, long productId, int quantity) throws SQLException {
+        // Проверка остатка и списание выполняются одним запросом.
         String sql = "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?";
-        try(PreparedStatement pstmt = conn.prepareStatement(sql)){
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, quantity);
             pstmt.setLong(2, productId);
             pstmt.setInt(3, quantity);
-
-            int updatedRows = pstmt.executeUpdate();
-            if (updatedRows == 0) {
-                return false;
-            }
-        }
-        return true;
-    }
-    public Optional<Product> findId(long id) throws SQLException{
-        String sql = "SELECT id, name, price, stock FROM products WHERE id = ?";
-        try(Connection conn = database.getConnection();
-        PreparedStatement pstmt = conn.prepareStatement(sql);)
-        {
-            pstmt.setLong(1, id);
-            try(ResultSet rs = pstmt.executeQuery()){
-                if (rs.next()){
-                    return Optional.of(MapRows(rs));
-                }
-                return Optional.empty();
-            }
+            return pstmt.executeUpdate() == 1;
         }
     }
-    
-    public Optional<Product> findById(Connection conn, long id) throws SQLException {
-    String sql = "SELECT id, name, price, stock FROM products WHERE id = ?";
 
-    try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-        pstmt.setLong(1, id);
-
-        try (ResultSet rs = pstmt.executeQuery()) {
-            if (rs.next()) {
-                return Optional.of(MapRows(rs)); // Используйте ваше имя метода маппинга (MapRows или mapRow)
-            }
-            return Optional.empty();
-        }
-    }
-}
-    private Product MapRows(ResultSet rs) throws SQLException{
+    private Product mapProduct(ResultSet rs) throws SQLException {
         return new Product(
             rs.getLong("id"),
             rs.getString("name"),
